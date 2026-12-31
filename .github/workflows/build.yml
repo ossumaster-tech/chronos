@@ -22,11 +22,18 @@ jobs:
 
       - name: Build mod
         run: |
+          GRADLEW=$(find . -name gradlew -type f | head -n 1)
+          if [ -z "$GRADLEW" ]; then
+            echo "gradlew not found. Repo contains:"
+            find . -maxdepth 3 -not -path './.git*'
+            exit 1
+          fi
+          cd "$(dirname "$GRADLEW")"
           chmod +x ./gradlew
           ./gradlew build
 
       - uses: actions/upload-artifact@v4
         with:
           name: chronos-jar
-          path: build/libs/*.jar
+          path: "**/build/libs/*.jar"
           if-no-files-found: error
